@@ -91,7 +91,7 @@ func _build_visible_hands() -> void:
 
     view_left_arm = Node3D.new()
     view_left_arm.name = "ViewLeftArm"
-    view_left_arm.position = Vector3(-0.43, -0.78, -0.58)
+    view_left_arm.position = Vector3(-0.25, -0.72, -0.58)
     view_left_arm.rotation.y = deg_to_rad(-90.0)
     camera.add_child(view_left_arm)
     var left_sleeve := _make_box(view_left_arm, "ForearmSleeve", Vector3(0.19, 0.19, 0.68), Vector3(0.02, 0.015, 0.12), sleeve_material)
@@ -110,7 +110,7 @@ func _build_visible_hands() -> void:
 
     view_right_arm = Node3D.new()
     view_right_arm.name = "ViewRightArm"
-    view_right_arm.position = Vector3(0.43, -0.78, -0.58)
+    view_right_arm.position = Vector3(0.25, -0.72, -0.58)
     view_right_arm.rotation.y = deg_to_rad(90.0)
     camera.add_child(view_right_arm)
     var right_sleeve := _make_box(view_right_arm, "ForearmSleeve", Vector3(0.19, 0.19, 0.68), Vector3(-0.02, 0.015, 0.12), sleeve_material)
