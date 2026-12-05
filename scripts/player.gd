@@ -16,116 +16,55 @@ var gait_time: float = 0.0
 
 var left_leg: Node3D
 var right_leg: Node3D
-var view_left_arm: Node3D
-var view_right_arm: Node3D
+var character_instance: Node3D
+var character_animation_player: AnimationPlayer
+var current_character_animation: StringName = &""
 
 func _ready() -> void:
     var capsule := CapsuleShape3D.new()
     capsule.radius = 0.35
     capsule.height = 1.4
     $CollisionShape3D.shape = capsule
-    _build_player_body()
-    _build_visible_hands()
+    _build_imported_character()
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
-func _make_material(color: Color) -> StandardMaterial3D:
-    var material := StandardMaterial3D.new()
-    material.albedo_color = color
-    material.roughness = 1.0
-    return material
+func _build_imported_character() -> void:
+    # Diesel is a rigged GLB stored at the repository root.
+    var character_scene: PackedScene = load("res://Diesel (1).glb") as PackedScene
+    if character_scene == null:
+        push_error("Could not load Diesel (1).glb. Check that the GLB is in the project root.")
+        return
+    character_instance = character_scene.instantiate() as Node3D
+    if character_instance == null:
+        push_error("Diesel.glb did not instantiate as a Node3D.")
+        return
+    character_instance.name = "PlayerCharacter"
+    character_instance.position = Vector3(0, -0.7, 0)
+    character_instance.rotation.y = PI
+    add_child(character_instance)
+    character_animation_player = _find_animation_player(character_instance)
+    if character_animation_player != null:
+        _play_character_animation(["Idle", "idle"])
 
-func _make_box(parent: Node3D, part_name: String, size: Vector3, position: Vector3, material: Material) -> MeshInstance3D:
-    var mesh_instance := MeshInstance3D.new()
-    mesh_instance.name = part_name
-    var mesh := BoxMesh.new()
-    mesh.size = size
-    mesh_instance.mesh = mesh
-    mesh_instance.position = position
-    mesh_instance.material_override = material
-    mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-    parent.add_child(mesh_instance)
-    return mesh_instance
+func _find_animation_player(node: Node) -> AnimationPlayer:
+    if node is AnimationPlayer:
+        return node as AnimationPlayer
+    for child in node.get_children():
+        var found := _find_animation_player(child)
+        if found != null:
+            return found
+    return null
 
-func _make_capsule(parent: Node3D, part_name: String, radius: float, height: float, position: Vector3, material: Material) -> MeshInstance3D:
-    var mesh_instance := MeshInstance3D.new()
-    mesh_instance.name = part_name
-    var mesh := CapsuleMesh.new()
-    mesh.radius = radius
-    mesh.height = height
-    mesh_instance.mesh = mesh
-    mesh_instance.position = position
-    mesh_instance.material_override = material
-    mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-    parent.add_child(mesh_instance)
-    return mesh_instance
-
-func _build_player_body() -> void:
-    var shirt := _make_material(Color(0.22, 0.24, 0.25))
-    var pants := _make_material(Color(0.10, 0.12, 0.16))
-    var boots := _make_material(Color(0.075, 0.055, 0.04))
-    var skin := _make_material(Color(0.68, 0.48, 0.36))
-
-    # The body is attached to the player so it is visible when looking down.
-    _make_box(self, "Torso", Vector3(0.40, 0.44, 0.22), Vector3(0, -0.10, 0.10), shirt)
-    left_leg = Node3D.new()
-    left_leg.name = "LeftLegPivot"
-    left_leg.position = Vector3(-0.13, -0.34, 0.08)
-    add_child(left_leg)
-    _make_capsule(left_leg, "LeftTrouserLeg", 0.075, 0.58, Vector3(0, -0.28, 0), pants)
-    _make_box(left_leg, "LeftBoot", Vector3(0.15, 0.10, 0.27), Vector3(0, -0.57, -0.06), boots)
-
-    right_leg = Node3D.new()
-    right_leg.name = "RightLegPivot"
-    right_leg.position = Vector3(0.13, -0.34, 0.08)
-    add_child(right_leg)
-    _make_capsule(right_leg, "RightTrouserLeg", 0.075, 0.58, Vector3(0, -0.28, 0), pants)
-    _make_box(right_leg, "RightBoot", Vector3(0.15, 0.10, 0.27), Vector3(0, -0.57, -0.06), boots)
-
-
-func _build_visible_hands() -> void:
-    # A single FPS-style viewmodel: forearms enter from the lower screen
-    # corners and lead forward into relaxed hands. No isolated floating fists.
-    var sleeve_material := _make_material(Color(0.18, 0.20, 0.21))
-    var cuff_material := _make_material(Color(0.12, 0.13, 0.14))
-    var skin_material := _make_material(Color(0.68, 0.48, 0.36))
-
-    view_left_arm = Node3D.new()
-    view_left_arm.name = "ViewLeftArm"
-    view_left_arm.position = Vector3(-0.25, -0.72, -0.58)
-    view_left_arm.rotation.y = deg_to_rad(-90.0)
-    camera.add_child(view_left_arm)
-    var left_sleeve := _make_box(view_left_arm, "ForearmSleeve", Vector3(0.19, 0.19, 0.68), Vector3(0.02, 0.015, 0.12), sleeve_material)
-    left_sleeve.rotation.z = deg_to_rad(-9.0)
-    var left_cuff := _make_box(view_left_arm, "WristCuff", Vector3(0.16, 0.17, 0.10), Vector3(0.0, 0.0, -0.25), cuff_material)
-    left_cuff.rotation.z = deg_to_rad(-5.0)
-    var left_palm := _make_box(view_left_arm, "Palm", Vector3(0.14, 0.065, 0.19), Vector3(0.0, -0.005, -0.38), skin_material)
-    left_palm.rotation.x = deg_to_rad(-8.0)
-    for i in range(4):
-        var finger_x := 0.047 - float(i) * 0.031
-        var finger_length := 0.105 if i == 1 or i == 2 else 0.085
-        var finger := _make_capsule(view_left_arm, "Finger" + str(i), 0.018, finger_length, Vector3(finger_x, -0.008, -0.51), skin_material)
-        finger.rotation.x = deg_to_rad(-90.0)
-    var left_thumb := _make_capsule(view_left_arm, "Thumb", 0.021, 0.10, Vector3(-0.095, -0.005, -0.41), skin_material)
-    left_thumb.rotation = Vector3(deg_to_rad(-70.0), 0, deg_to_rad(-38.0))
-
-    view_right_arm = Node3D.new()
-    view_right_arm.name = "ViewRightArm"
-    view_right_arm.position = Vector3(0.25, -0.72, -0.58)
-    view_right_arm.rotation.y = deg_to_rad(90.0)
-    camera.add_child(view_right_arm)
-    var right_sleeve := _make_box(view_right_arm, "ForearmSleeve", Vector3(0.19, 0.19, 0.68), Vector3(-0.02, 0.015, 0.12), sleeve_material)
-    right_sleeve.rotation.z = deg_to_rad(9.0)
-    var right_cuff := _make_box(view_right_arm, "WristCuff", Vector3(0.16, 0.17, 0.10), Vector3(0.0, 0.0, -0.25), cuff_material)
-    right_cuff.rotation.z = deg_to_rad(5.0)
-    var right_palm := _make_box(view_right_arm, "Palm", Vector3(0.14, 0.065, 0.19), Vector3(0.0, -0.005, -0.38), skin_material)
-    right_palm.rotation.x = deg_to_rad(-8.0)
-    for i in range(4):
-        var finger_x := -0.047 + float(i) * 0.031
-        var finger_length := 0.105 if i == 1 or i == 2 else 0.085
-        var finger := _make_capsule(view_right_arm, "Finger" + str(i), 0.018, finger_length, Vector3(finger_x, -0.008, -0.51), skin_material)
-        finger.rotation.x = deg_to_rad(-90.0)
-    var right_thumb := _make_capsule(view_right_arm, "Thumb", 0.021, 0.10, Vector3(0.095, -0.005, -0.41), skin_material)
-    right_thumb.rotation = Vector3(deg_to_rad(-70.0), 0, deg_to_rad(38.0))
+func _play_character_animation(candidates: Array[String]) -> void:
+    if character_animation_player == null:
+        return
+    for candidate in candidates:
+        var animation_name := StringName(candidate)
+        if character_animation_player.has_animation(animation_name):
+            if current_character_animation != animation_name:
+                character_animation_player.play(animation_name)
+                current_character_animation = animation_name
+            return
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -156,11 +95,6 @@ func _physics_process(delta: float) -> void:
 
     var horizontal_speed := Vector2(velocity.x, velocity.z).length()
     if is_on_floor() and horizontal_speed > 0.15:
-        gait_time += delta * (10.0 if speed == sprint_speed else 7.0)
+        _play_character_animation(["Run", "run", "Walk", "walk"])
     else:
-        gait_time = move_toward(gait_time, 0.0, delta * 5.0)
-    var swing := sin(gait_time) * minf(horizontal_speed / sprint_speed, 1.0) * 0.48
-    left_leg.rotation.x = swing
-    right_leg.rotation.x = -swing
-    view_left_arm.rotation.x = -swing * 0.22
-    view_right_arm.rotation.x = swing * 0.22
+        _play_character_animation(["Idle", "idle"])
