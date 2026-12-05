@@ -83,44 +83,47 @@ func _build_player_body() -> void:
 
 
 func _build_visible_hands() -> void:
-    # Relaxed first-person arms. The wrists and fingers hang down naturally,
-    # with the backs of the hands angled toward the camera rather than palms
-    # held up in front of the player.
+    # A single FPS-style viewmodel: forearms enter from the lower screen
+    # corners and lead forward into relaxed hands. No isolated floating fists.
     var sleeve_material := _make_material(Color(0.18, 0.20, 0.21))
     var cuff_material := _make_material(Color(0.12, 0.13, 0.14))
     var skin_material := _make_material(Color(0.68, 0.48, 0.36))
 
     view_left_arm = Node3D.new()
     view_left_arm.name = "ViewLeftArm"
-    view_left_arm.position = Vector3(-0.48, -0.78, -0.72)
-    view_left_arm.rotation = Vector3(deg_to_rad(-8.0), deg_to_rad(12.0), deg_to_rad(-18.0))
+    view_left_arm.position = Vector3(-0.43, -0.78, -0.58)
     camera.add_child(view_left_arm)
-    _make_capsule(view_left_arm, "ForearmSleeve", 0.078, 0.62, Vector3(0, -0.02, 0), sleeve_material)
-    _make_capsule(view_left_arm, "WristCuff", 0.069, 0.11, Vector3(0, -0.30, 0), cuff_material)
-    var left_palm := _make_box(view_left_arm, "Palm", Vector3(0.115, 0.15, 0.065), Vector3(0, -0.40, -0.015), skin_material)
-    left_palm.rotation.x = deg_to_rad(-18.0)
-    _make_capsule(view_left_arm, "IndexFinger", 0.019, 0.105, Vector3(0.037, -0.51, -0.025), skin_material)
-    _make_capsule(view_left_arm, "MiddleFinger", 0.020, 0.12, Vector3(0.012, -0.52, -0.025), skin_material)
-    _make_capsule(view_left_arm, "RingFinger", 0.019, 0.11, Vector3(-0.013, -0.515, -0.025), skin_material)
-    _make_capsule(view_left_arm, "LittleFinger", 0.018, 0.095, Vector3(-0.038, -0.50, -0.02), skin_material)
-    var left_thumb := _make_capsule(view_left_arm, "Thumb", 0.021, 0.09, Vector3(-0.075, -0.43, -0.015), skin_material)
-    left_thumb.rotation.z = deg_to_rad(-35.0)
+    var left_sleeve := _make_box(view_left_arm, "ForearmSleeve", Vector3(0.19, 0.19, 0.68), Vector3(0.02, 0.015, 0.12), sleeve_material)
+    left_sleeve.rotation.z = deg_to_rad(-9.0)
+    var left_cuff := _make_box(view_left_arm, "WristCuff", Vector3(0.16, 0.17, 0.10), Vector3(0.0, 0.0, -0.25), cuff_material)
+    left_cuff.rotation.z = deg_to_rad(-5.0)
+    var left_palm := _make_box(view_left_arm, "Palm", Vector3(0.14, 0.065, 0.19), Vector3(0.0, -0.005, -0.38), skin_material)
+    left_palm.rotation.x = deg_to_rad(-8.0)
+    for i in range(4):
+        var finger_x := 0.047 - float(i) * 0.031
+        var finger_length := 0.105 if i == 1 or i == 2 else 0.085
+        var finger := _make_capsule(view_left_arm, "Finger" + str(i), 0.018, finger_length, Vector3(finger_x, -0.008, -0.51), skin_material)
+        finger.rotation.x = deg_to_rad(-90.0)
+    var left_thumb := _make_capsule(view_left_arm, "Thumb", 0.021, 0.10, Vector3(-0.095, -0.005, -0.41), skin_material)
+    left_thumb.rotation = Vector3(deg_to_rad(-70.0), 0, deg_to_rad(-38.0))
 
     view_right_arm = Node3D.new()
     view_right_arm.name = "ViewRightArm"
-    view_right_arm.position = Vector3(0.48, -0.78, -0.72)
-    view_right_arm.rotation = Vector3(deg_to_rad(-8.0), deg_to_rad(-12.0), deg_to_rad(18.0))
+    view_right_arm.position = Vector3(0.43, -0.78, -0.58)
     camera.add_child(view_right_arm)
-    _make_capsule(view_right_arm, "ForearmSleeve", 0.078, 0.62, Vector3(0, -0.02, 0), sleeve_material)
-    _make_capsule(view_right_arm, "WristCuff", 0.069, 0.11, Vector3(0, -0.30, 0), cuff_material)
-    var right_palm := _make_box(view_right_arm, "Palm", Vector3(0.115, 0.15, 0.065), Vector3(0, -0.40, -0.015), skin_material)
-    right_palm.rotation.x = deg_to_rad(-18.0)
-    _make_capsule(view_right_arm, "IndexFinger", 0.019, 0.105, Vector3(-0.037, -0.51, -0.025), skin_material)
-    _make_capsule(view_right_arm, "MiddleFinger", 0.020, 0.12, Vector3(-0.012, -0.52, -0.025), skin_material)
-    _make_capsule(view_right_arm, "RingFinger", 0.019, 0.11, Vector3(0.013, -0.515, -0.025), skin_material)
-    _make_capsule(view_right_arm, "LittleFinger", 0.018, 0.095, Vector3(0.038, -0.50, -0.02), skin_material)
-    var right_thumb := _make_capsule(view_right_arm, "Thumb", 0.021, 0.09, Vector3(0.075, -0.43, -0.015), skin_material)
-    right_thumb.rotation.z = deg_to_rad(35.0)
+    var right_sleeve := _make_box(view_right_arm, "ForearmSleeve", Vector3(0.19, 0.19, 0.68), Vector3(-0.02, 0.015, 0.12), sleeve_material)
+    right_sleeve.rotation.z = deg_to_rad(9.0)
+    var right_cuff := _make_box(view_right_arm, "WristCuff", Vector3(0.16, 0.17, 0.10), Vector3(0.0, 0.0, -0.25), cuff_material)
+    right_cuff.rotation.z = deg_to_rad(5.0)
+    var right_palm := _make_box(view_right_arm, "Palm", Vector3(0.14, 0.065, 0.19), Vector3(0.0, -0.005, -0.38), skin_material)
+    right_palm.rotation.x = deg_to_rad(-8.0)
+    for i in range(4):
+        var finger_x := -0.047 + float(i) * 0.031
+        var finger_length := 0.105 if i == 1 or i == 2 else 0.085
+        var finger := _make_capsule(view_right_arm, "Finger" + str(i), 0.018, finger_length, Vector3(finger_x, -0.008, -0.51), skin_material)
+        finger.rotation.x = deg_to_rad(-90.0)
+    var right_thumb := _make_capsule(view_right_arm, "Thumb", 0.021, 0.10, Vector3(0.095, -0.005, -0.41), skin_material)
+    right_thumb.rotation = Vector3(deg_to_rad(-70.0), 0, deg_to_rad(38.0))
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
