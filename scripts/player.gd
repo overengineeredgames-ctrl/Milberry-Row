@@ -16,8 +16,6 @@ var gait_time: float = 0.0
 
 var left_leg: Node3D
 var right_leg: Node3D
-var left_arm: Node3D
-var right_arm: Node3D
 var view_left_arm: Node3D
 var view_right_arm: Node3D
 
@@ -83,19 +81,6 @@ func _build_player_body() -> void:
     _make_capsule(right_leg, "RightTrouserLeg", 0.075, 0.58, Vector3(0, -0.28, 0), pants)
     _make_box(right_leg, "RightBoot", Vector3(0.15, 0.10, 0.27), Vector3(0, -0.57, -0.06), boots)
 
-    left_arm = Node3D.new()
-    left_arm.name = "LeftArmPivot"
-    left_arm.position = Vector3(-0.27, 0.08, 0.08)
-    add_child(left_arm)
-    _make_capsule(left_arm, "LeftSleeve", 0.065, 0.48, Vector3(0, -0.23, 0), shirt)
-    _make_capsule(left_arm, "LeftHand", 0.055, 0.14, Vector3(0, -0.48, -0.015), skin)
-
-    right_arm = Node3D.new()
-    right_arm.name = "RightArmPivot"
-    right_arm.position = Vector3(0.27, 0.08, 0.08)
-    add_child(right_arm)
-    _make_capsule(right_arm, "RightSleeve", 0.065, 0.48, Vector3(0, -0.23, 0), shirt)
-    _make_capsule(right_arm, "RightHand", 0.055, 0.14, Vector3(0, -0.48, -0.015), skin)
 
 func _build_visible_hands() -> void:
     # Relaxed first-person arms. The wrists and fingers hang down naturally,
@@ -172,7 +157,5 @@ func _physics_process(delta: float) -> void:
     var swing := sin(gait_time) * minf(horizontal_speed / sprint_speed, 1.0) * 0.48
     left_leg.rotation.x = swing
     right_leg.rotation.x = -swing
-    left_arm.rotation.x = -swing * 0.7
-    right_arm.rotation.x = swing * 0.7
     view_left_arm.rotation.x = -swing * 0.22
     view_right_arm.rotation.x = swing * 0.22
