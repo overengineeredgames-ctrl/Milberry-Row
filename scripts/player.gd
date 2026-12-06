@@ -114,9 +114,10 @@ func _drive_vehicle(delta: float) -> void:
     car_speed = move_toward(car_speed, throttle * 15.0, 7.0 * delta)
     car.rotate_y(-steering * 0.75 * delta * clampf(absf(car_speed) / 5.0, 0.0, 1.0))
     car.position += -car.global_basis.z * car_speed * delta
-    global_position = car.global_position + Vector3(0, 1.15, 0)
+    global_position = car.global_position + Vector3(0, 0.55, 0)
     rotation.y = car.rotation.y
     head.rotation.x = 0.0
+    head.position.y = 0.65
 
 func get_interaction_prompt() -> String:
     if pickup_ray == null or controls_locked or driving:
@@ -162,7 +163,7 @@ func interact() -> void:
         return
     match String(target.get_meta("action_type")):
         "closet":
-            var door := target.get_parent().get_node_or_null("ClosetDoor") as Node3D
+            var door := target.get_parent().get_node_or_null("ClosetDoorHinge") as Node3D
             if door:
                 var opened := not bool(target.get_meta("opened", false))
                 target.set_meta("opened", opened)
@@ -185,7 +186,7 @@ func exit_car() -> void:
         return
     driving = false
     car_speed = 0.0
-    global_position = car.global_position + car.global_basis.x * 2.0 + Vector3(0, 0.7, 0)
+    global_position = car.global_position + car.global_basis.x * 2.4 + Vector3(0, 0.15, 0)
     rotation.y = car.rotation.y
     car = null
     story_state_changed.emit("You got out of the car.")

@@ -165,7 +165,12 @@ func _build_car(car_position: Vector3) -> void:
     var glass := _material(Color(0.12, 0.20, 0.23), 0.25)
     var rubber := _material(Color(0.025, 0.025, 0.025))
     _make_visual_box(car, "CarBody", Vector3(2.2, 0.65, 4.2), Vector3(0, 0.65, 0), body_mat)
-    _make_visual_box(car, "Cabin", Vector3(1.8, 0.85, 2.0), Vector3(0, 1.35, -0.25), glass)
+    # Open cabin frame: keep the windshield view clear for the first-person driver.
+    _make_visual_box(car, "Roof", Vector3(1.85, 0.14, 2.05), Vector3(0, 2.02, -0.25), body_mat)
+    for x in [-0.86, 0.86]:
+        _make_visual_box(car, "WindowPillar", Vector3(0.12, 0.82, 0.14), Vector3(x, 1.48, -0.25), body_mat)
+    _make_visual_box(car, "Windshield", Vector3(1.58, 0.68, 0.055), Vector3(0, 1.48, -1.18), glass)
+    _make_visual_box(car, "RearWindow", Vector3(1.58, 0.68, 0.055), Vector3(0, 1.48, 0.72), glass)
     _make_visual_box(car, "Hood", Vector3(2.0, 0.25, 1.2), Vector3(0, 1.0, -1.45), body_mat)
     for x in [-1.12, 1.12]:
         for z in [-1.35, 1.35]:
