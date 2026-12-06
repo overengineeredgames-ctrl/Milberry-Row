@@ -146,5 +146,9 @@ func toggle_map() -> void:
     map_visibility_changed.emit(map_visible)
 
 func get_inventory_summary() -> String:
-    var contents := " / ".join(inventory) if not inventory.is_empty() else "EMPTY"
+    var contents := "EMPTY"
+    if not inventory.is_empty():
+        contents = inventory[0]
+        for index in range(1, inventory.size()):
+            contents += " / " + inventory[index]
     return "INVENTORY  •  " + contents
