@@ -12,6 +12,9 @@ var inventory_label: Label
 var prompt_label: Label
 var map_panel: Panel
 var map_label: Label
+var joystick_base: Panel
+var joystick_knob: Panel
+var joystick_center: Vector2
 
 func _ready() -> void:
     player = get_parent().get_node("Player") as CharacterBody3D
@@ -20,6 +23,36 @@ func _ready() -> void:
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     root.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(root)
+
+    # Visible fixed joystick for touch movement.
+    joystick_base = Panel.new()
+    joystick_base.name = "MovementJoystick"
+    joystick_base.anchor_top = 1.0
+    joystick_base.anchor_bottom = 1.0
+    joystick_base.position = Vector2(28, -190)
+    joystick_base.size = Vector2(150, 150)
+    joystick_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var base_style := StyleBoxFlat.new()
+    base_style.bg_color = Color(0.10, 0.16, 0.15, 0.42)
+    base_style.border_color = Color(0.78, 0.86, 0.81, 0.72)
+    base_style.set_border_width_all(3)
+    base_style.set_corner_radius_all(75)
+    joystick_base.add_theme_stylebox_override("panel", base_style)
+    root.add_child(joystick_base)
+
+    joystick_knob = Panel.new()
+    joystick_knob.name = "JoystickKnob"
+    joystick_knob.position = Vector2(44, 44)
+    joystick_knob.size = Vector2(62, 62)
+    joystick_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var knob_style := StyleBoxFlat.new()
+    knob_style.bg_color = Color(0.78, 0.86, 0.81, 0.82)
+    knob_style.border_color = Color(0.95, 0.98, 0.95, 0.9)
+    knob_style.set_border_width_all(2)
+    knob_style.set_corner_radius_all(31)
+    joystick_knob.add_theme_stylebox_override("panel", knob_style)
+    joystick_base.add_child(joystick_knob)
+    joystick_center = joystick_base.position + joystick_base.size * 0.5
 
     var hint := Label.new()
     hint.text = "LEFT: MOVE     RIGHT: LOOK"
@@ -115,22 +148,30 @@ func _on_map_visibility_changed(map_is_visible: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
         if event.pressed:
-            if event.position.x < get_viewport().get_visible_rect().size.x * 0.48 and joystick_touch == -1:
+            if joystick_base.get_global_rect().has_point(event.position) and joystick_touch == -1:
                 joystick_touch = event.index
-                joystick_origin = event.position
+                joystick_origin = joystick_base.get_global_rect().get_center()
+                _update_joystick(event.position)
             elif look_touch == -1:
                 look_touch = event.index
         else:
             if event.index == joystick_touch:
                 joystick_touch = -1
                 player.move_input = Vector2.ZERO
+                joystick_knob.position = Vector2(44, 44)
             if event.index == look_touch:
                 look_touch = -1
     elif event is InputEventScreenDrag:
         if event.index == joystick_touch:
-            player.move_input = ((event.position - joystick_origin) / 75.0).limit_length(1.0)
+            _update_joystick(event.position)
         elif event.index == look_touch:
             player.rotate_y(-event.relative.x * player.look_sensitivity)
             var head := player.get_node("Head") as Node3D
             head.rotate_x(-event.relative.y * player.look_sensitivity)
             head.rotation.x = clamp(head.rotation.x, deg_to_rad(-85), deg_to_rad(85))
+
+func _update_joystick(touch_position: Vector2) -> void:
+    var direction := (touch_position - joystick_origin) / 55.0
+    direction = direction.limit_length(1.0)
+    player.move_input = direction
+    joystick_knob.position = Vector2(44, 44) + direction * 44.0
