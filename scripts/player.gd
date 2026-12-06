@@ -176,9 +176,10 @@ func enter_car(vehicle: Node3D) -> void:
     car = vehicle
     driving = true
     car_speed = 0.0
-    global_position = car.global_position + Vector3(0, 1.15, 0)
+    global_position = car.global_position + Vector3(0, 0.55, 0)
     rotation.y = car.rotation.y
     head.rotation.x = 0.0
+    head.position.y = 0.65
     story_state_changed.emit("Drive down the forest road to Milberry Row. Use the joystick to steer and accelerate.")
 
 func exit_car() -> void:
