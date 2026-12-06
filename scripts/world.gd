@@ -118,12 +118,12 @@ func _build_home() -> void:
     _make_solid_box(home, "FrontWallRight", Vector3(3.5, 3.4, 0.25), Vector3(4.25, 1.55, 6), wall)
     _make_solid_box(home, "Ceiling", Vector3(12, 0.25, 12), Vector3(0, 3.3, 0), dark_wood)
     # Bed and bedside furniture.
-    _make_solid_box(home, "BedFrame", Vector3(3.0, 0.45, 4.0), Vector3(-2.0, 0.25, 1.1), wood)
+    _make_visual_box(home, "BedFrame", Vector3(3.0, 0.45, 4.0), Vector3(-2.0, 0.25, 1.1), wood)
     _make_visual_box(home, "Mattress", Vector3(2.9, 0.35, 3.9), Vector3(-2.0, 0.62, 1.1), mattress)
     _make_visual_box(home, "Pillow", Vector3(1.2, 0.22, 0.75), Vector3(-2.0, 0.86, -0.25), _material(Color(0.55, 0.53, 0.48)))
     _make_solid_box(home, "BedsideTable", Vector3(1.0, 1.0, 1.0), Vector3(0.25, 0.5, -0.3), wood)
     # Closet against the rear-right wall, with a hinged door.
-    closet := Node3D.new()
+    var closet := Node3D.new()
     closet.name = "Closet"
     closet.position = Vector3(3.7, 0, -4.6)
     home.add_child(closet)
@@ -146,15 +146,15 @@ func _build_road() -> void:
     var road_mat := _material(Color(0.12, 0.12, 0.105))
     var road := MeshInstance3D.new()
     var road_mesh := BoxMesh.new()
-    road_mesh.size = Vector3(7.0, 0.09, 74.0)
+    road_mesh.size = Vector3(7.0, 0.09, 90.0)
     road.mesh = road_mesh
-    road.position = Vector3(0, 0.03, -20)
+    road.position = Vector3(0, 0.03, -10)
     road.material_override = road_mat
     add_child(road)
     var stripe_mat := _material(Color(0.55, 0.48, 0.30))
     for z in range(-55, 16, 8):
         _make_visual_box(self, "RoadMarking", Vector3(0.12, 0.02, 3.0), Vector3(0, 0.09, z), stripe_mat)
-    _build_car(Vector3(0, 0.25, 11))
+    _build_car(Vector3(0, 0.25, 32))
 
 func _build_car(car_position: Vector3) -> void:
     var car := Node3D.new()
@@ -194,7 +194,7 @@ func _build_forest() -> void:
     for i in range(190):
         var x := rng.randf_range(-104.0, 104.0)
         var z := rng.randf_range(-100.0, 100.0)
-        if absf(x) < 25.0 and z > -66.0 and z < 20.0:
+        if absf(x) < 25.0 and z > -66.0 and z < 40.0:
             continue
         if absf(x) < 5.0 and z > -38.0 and z < 25.0:
             continue
