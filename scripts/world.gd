@@ -114,8 +114,9 @@ func _build_home() -> void:
     _make_solid_box(home, "BackWall", Vector3(12, 3.4, 0.25), Vector3(0, 1.55, -6), wall)
     _make_solid_box(home, "LeftWall", Vector3(0.25, 3.4, 12), Vector3(-6, 1.55, 0), wall)
     _make_solid_box(home, "RightWall", Vector3(0.25, 3.4, 12), Vector3(6, 1.55, 0), wall)
-    _make_solid_box(home, "FrontWallLeft", Vector3(3.5, 3.4, 0.25), Vector3(-4.25, 1.55, 6), wall)
-    _make_solid_box(home, "FrontWallRight", Vector3(3.5, 3.4, 0.25), Vector3(4.25, 1.55, 6), wall)
+    # Front wall leaves a doorway only slightly wider than the door panel.
+    _make_solid_box(home, "FrontWallLeft", Vector3(4.9, 3.4, 0.25), Vector3(-3.55, 1.55, 6), wall)
+    _make_solid_box(home, "FrontWallRight", Vector3(4.9, 3.4, 0.25), Vector3(3.55, 1.55, 6), wall)
     _make_solid_box(home, "Ceiling", Vector3(12, 0.25, 12), Vector3(0, 3.3, 0), dark_wood)
     # Bed and bedside furniture.
     _make_visual_box(home, "BedFrame", Vector3(3.0, 0.45, 4.0), Vector3(-3.9, 0.25, -3.8), wood)
@@ -141,8 +142,15 @@ func _build_home() -> void:
     closet_action.set_meta("opened", false)
     _spawn_pickup("flashlight", "Flashlight", home.to_global(Vector3(2.8, 1.05, -4.25)))
     _spawn_pickup("map", "Village Map", home.to_global(Vector3(4.6, 1.05, -4.25)))
-    # Front doorway opens onto the driveway.
-    _make_visual_box(home, "Door", Vector3(1.8, 2.8, 0.12), Vector3(0, 1.4, 5.88), wood)
+    # Hinged front door fits the 2.2m opening in the front wall.
+    var front_hinge := Node3D.new()
+    front_hinge.name = "FrontDoorHinge"
+    front_hinge.position = Vector3(-1.05, 1.4, 5.88)
+    home.add_child(front_hinge)
+    var front_door := _make_visual_box(front_hinge, "FrontDoor", Vector3(2.05, 2.8, 0.12), Vector3(1.025, 0, 0), wood)
+    _make_visual_box(front_door, "FrontDoorKnob", Vector3(0.09, 0.09, 0.09), Vector3(0.82, 0, -0.09), _material(Color(0.62, 0.48, 0.22), 0.35))
+    var front_action := _make_interaction(home, "FrontDoorInteraction", Vector3(0, 1.25, 5.0), "house_door", "OPEN FRONT DOOR")
+    front_action.set_meta("opened", false)
     _make_visual_box(home, "WindowLeft", Vector3(1.4, 1.1, 0.08), Vector3(-4.2, 2.0, 5.85), _material(Color(0.12, 0.19, 0.22)))
     _make_visual_box(home, "WindowRight", Vector3(1.4, 1.1, 0.08), Vector3(4.2, 2.0, 5.85), _material(Color(0.12, 0.19, 0.22)))
 

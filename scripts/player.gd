@@ -170,6 +170,15 @@ func interact() -> void:
                 target.set_meta("opened", opened)
                 door.rotation.y = deg_to_rad(-105 if opened else 0)
                 story_state_changed.emit("The closet is open. Take the map and flashlight." if opened else "The closet is closed.")
+        "house_door":
+            var home := target.get_parent() as Node3D
+            var door := home.get_node_or_null("FrontDoorHinge") as Node3D
+            if door:
+                var opened := not bool(target.get_meta("opened", false))
+                target.set_meta("opened", opened)
+                door.rotation.y = deg_to_rad(100 if opened else 0)
+                target.set_meta("prompt", "CLOSE FRONT DOOR" if opened else "OPEN FRONT DOOR")
+                story_state_changed.emit("You opened the front door. Head outside to the car." if opened else "You closed the front door.")
         "car_door":
             var vehicle := target.get_parent() as Node3D
             var entry := vehicle.get_node_or_null("CarEntryInteraction") as Area3D
