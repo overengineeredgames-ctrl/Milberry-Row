@@ -10,21 +10,18 @@ var map_button: Button
 var run_button: Button
 var inventory_label: Label
 var prompt_label: Label
+var story_label: Label
 var map_panel: Panel
 var map_label: Label
 var joystick_base: Panel
 var joystick_knob: Panel
-var joystick_center: Vector2
 
 func _ready() -> void:
     player = get_parent().get_node("Player") as CharacterBody3D
-
     var root := Control.new()
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     root.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(root)
-
-    # Visible fixed joystick for touch movement.
     joystick_base = Panel.new()
     joystick_base.name = "MovementJoystick"
     joystick_base.anchor_top = 1.0
@@ -39,9 +36,7 @@ func _ready() -> void:
     base_style.set_corner_radius_all(75)
     joystick_base.add_theme_stylebox_override("panel", base_style)
     root.add_child(joystick_base)
-
     joystick_knob = Panel.new()
-    joystick_knob.name = "JoystickKnob"
     joystick_knob.position = Vector2(44, 44)
     joystick_knob.size = Vector2(62, 62)
     joystick_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -52,41 +47,37 @@ func _ready() -> void:
     knob_style.set_corner_radius_all(31)
     joystick_knob.add_theme_stylebox_override("panel", knob_style)
     joystick_base.add_child(joystick_knob)
-    joystick_center = joystick_base.position + joystick_base.size * 0.5
-
-    var hint := Label.new()
-    hint.text = "LEFT: MOVE     RIGHT: LOOK"
-    hint.position = Vector2(18, 14)
-    hint.add_theme_font_size_override("font_size", 16)
-    hint.add_theme_color_override("font_color", Color(0.9, 0.92, 0.86, 0.8))
-    hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    root.add_child(hint)
 
     inventory_label = Label.new()
-    inventory_label.position = Vector2(18, 40)
+    inventory_label.position = Vector2(18, 16)
     inventory_label.add_theme_font_size_override("font_size", 16)
-    inventory_label.add_theme_color_override("font_color", Color(1.0, 0.94, 0.75, 0.95))
-    inventory_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    inventory_label.add_theme_color_override("font_color", Color(1, 0.94, 0.75, 0.95))
     root.add_child(inventory_label)
-
+    story_label = Label.new()
+    story_label.anchor_left = 0.5
+    story_label.anchor_right = 0.5
+    story_label.position = Vector2(-260, 54)
+    story_label.size = Vector2(520, 44)
+    story_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    story_label.add_theme_font_size_override("font_size", 18)
+    story_label.add_theme_color_override("font_color", Color(0.95, 0.91, 0.78, 0.95))
+    story_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    root.add_child(story_label)
     prompt_label = Label.new()
     prompt_label.anchor_left = 0.5
     prompt_label.anchor_right = 0.5
     prompt_label.anchor_top = 1.0
     prompt_label.anchor_bottom = 1.0
-    prompt_label.position = Vector2(-150, -92)
-    prompt_label.size = Vector2(300, 42)
+    prompt_label.position = Vector2(-160, -96)
+    prompt_label.size = Vector2(320, 42)
     prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     prompt_label.add_theme_font_size_override("font_size", 20)
-    prompt_label.add_theme_color_override("font_color", Color(1.0, 0.94, 0.75, 1.0))
-    prompt_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    prompt_label.add_theme_color_override("font_color", Color(1, 0.94, 0.75, 1))
     root.add_child(prompt_label)
-
-    pickup_button = _make_button(root, "PICK UP", Vector2(-178, -260))
+    pickup_button = _make_button(root, "INTERACT", Vector2(-178, -260))
     flashlight_button = _make_button(root, "LIGHT: F", Vector2(-178, -196))
     map_button = _make_button(root, "MAP: M", Vector2(-178, -132))
     run_button = _make_button(root, "RUN", Vector2(-178, -68))
-
     pickup_button.visible = false
     flashlight_button.visible = false
     map_button.visible = false
@@ -95,7 +86,6 @@ func _ready() -> void:
     map_button.pressed.connect(func(): player.toggle_map())
     run_button.button_down.connect(func(): player.sprinting = true)
     run_button.button_up.connect(func(): player.sprinting = false)
-
     map_panel = Panel.new()
     map_panel.anchor_left = 0.5
     map_panel.anchor_right = 0.5
@@ -107,17 +97,16 @@ func _ready() -> void:
     map_panel.offset_bottom = 145
     map_panel.visible = false
     root.add_child(map_panel)
-
     map_label = Label.new()
     map_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    map_label.text = "MILBERRY ROW\n\n       DENSE FOREST\n   🌲   🌲   🌲   🌲\n\n      ┌ VILLAGE ┐\n      │  HOUSES  │\n      └────┬─────┘\n           │ PATH\n           │\n        YOU ARE HERE"
+    map_label.text = "MILBERRY ROW\n\n       DENSE FOREST\n   🌲   🌲   🌲   🌲\n\n      ┌ VILLAGE ┐\n      │  HOUSES  │\n      └────┬─────┘\n           │ ROAD\n           │\n         HOME"
     map_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     map_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     map_label.add_theme_font_size_override("font_size", 19)
-    map_label.add_theme_color_override("font_color", Color(0.12, 0.15, 0.12, 1.0))
+    map_label.add_theme_color_override("font_color", Color(0.12, 0.15, 0.12, 1))
     map_panel.add_child(map_label)
-
-    player.map_visibility_changed.connect(_on_map_visibility_changed)
+    player.map_visibility_changed.connect(func(is_visible: bool): map_panel.visible = is_visible)
+    player.story_state_changed.connect(_show_story)
 
 func _make_button(parent: Control, caption: String, button_offset: Vector2) -> Button:
     var button := Button.new()
@@ -132,18 +121,23 @@ func _make_button(parent: Control, caption: String, button_offset: Vector2) -> B
     parent.add_child(button)
     return button
 
+func _show_story(message: String) -> void:
+    story_label.text = message
+
 func _process(_delta: float) -> void:
-    if player == null:
-        return
+    if player == null: return
     inventory_label.text = player.get_inventory_summary()
     prompt_label.text = player.get_interaction_prompt()
     pickup_button.visible = not prompt_label.text.is_empty()
-    flashlight_button.visible = player.flashlight_owned
-    map_button.visible = player.map_owned
+    flashlight_button.visible = player.flashlight_owned and not player.driving
+    map_button.visible = player.map_owned and not player.driving
     flashlight_button.text = "LIGHT: ON" if player.flashlight_on else "LIGHT: OFF"
-
-func _on_map_visibility_changed(map_is_visible: bool) -> void:
-    map_panel.visible = map_is_visible
+    pickup_button.text = "GET OUT" if player.driving else "INTERACT"
+    joystick_base.visible = not player.controls_locked
+    run_button.visible = not player.driving
+    if player.driving:
+        run_button.visible = false
+        prompt_label.text = "DRIVE: UP TO ACCELERATE • LEFT/RIGHT TO STEER • INTERACT TO EXIT"
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
@@ -164,14 +158,13 @@ func _unhandled_input(event: InputEvent) -> void:
     elif event is InputEventScreenDrag:
         if event.index == joystick_touch:
             _update_joystick(event.position)
-        elif event.index == look_touch:
+        elif event.index == look_touch and not player.driving:
             player.rotate_y(-event.relative.x * player.look_sensitivity)
             var head := player.get_node("Head") as Node3D
             head.rotate_x(-event.relative.y * player.look_sensitivity)
             head.rotation.x = clamp(head.rotation.x, deg_to_rad(-85), deg_to_rad(85))
 
 func _update_joystick(touch_position: Vector2) -> void:
-    var direction := (touch_position - joystick_origin) / 55.0
-    direction = direction.limit_length(1.0)
+    var direction := ((touch_position - joystick_origin) / 55.0).limit_length(1.0)
     player.move_input = direction
     joystick_knob.position = Vector2(44, 44) + direction * 44.0
