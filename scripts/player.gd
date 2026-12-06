@@ -114,10 +114,10 @@ func _drive_vehicle(delta: float) -> void:
     car_speed = move_toward(car_speed, throttle * 15.0, 7.0 * delta)
     car.rotate_y(-steering * 0.75 * delta * clampf(absf(car_speed) / 5.0, 0.0, 1.0))
     car.position += -car.global_basis.z * car_speed * delta
-    global_position = car.global_position + Vector3(0, 0.55, 0)
+    global_position = car.global_position + Vector3(-0.48, 0.55, 0.15)
     rotation.y = car.rotation.y
     head.rotation.x = 0.0
-    head.position.y = 0.65
+    head.position = Vector3(0.0, 0.95, 0.0)
 
 func get_interaction_prompt() -> String:
     if pickup_ray == null or controls_locked or driving:
@@ -169,17 +169,27 @@ func interact() -> void:
                 target.set_meta("opened", opened)
                 door.rotation.y = deg_to_rad(-105 if opened else 0)
                 story_state_changed.emit("The closet is open. Take the map and flashlight." if opened else "The closet is closed.")
-        "car":
-            enter_car(target.get_parent() as Node3D)
+        "car_entry":
+            var vehicle := target.get_parent() as Node3D
+            var door := vehicle.get_node_or_null("DriverDoorHinge") as Node3D
+            var opened := bool(target.get_meta("opened", false))
+            if not opened:
+                target.set_meta("opened", true)
+                target.set_meta("prompt", "GET IN CAR")
+                if door:
+                    door.rotation.y = deg_to_rad(-95)
+                story_state_changed.emit("You opened the driver's door. Walk through the doorway and get in.")
+            else:
+                enter_car(vehicle)
 
 func enter_car(vehicle: Node3D) -> void:
     car = vehicle
     driving = true
     car_speed = 0.0
-    global_position = car.global_position + Vector3(0, 0.55, 0)
+    global_position = car.global_position + Vector3(-0.48, 0.55, 0.15)
     rotation.y = car.rotation.y
     head.rotation.x = 0.0
-    head.position.y = 0.65
+    head.position = Vector3(0.0, 0.95, 0.0)
     story_state_changed.emit("Drive down the forest road to Milberry Row. Use the joystick to steer and accelerate.")
 
 func exit_car() -> void:
@@ -187,8 +197,16 @@ func exit_car() -> void:
         return
     driving = false
     car_speed = 0.0
-    global_position = car.global_position + car.global_basis.x * 2.4 + Vector3(0, 0.15, 0)
+    global_position = car.global_position + car.global_basis.x * -1.85 + Vector3(0, 0.15, 0.25)
     rotation.y = car.rotation.y
+    var entry := car.get_node_or_null("CarEntryInteraction") as Area3D
+    if entry:
+        entry.set_meta("opened", false)
+        entry.set_meta("prompt", "OPEN DRIVER DOOR")
+    var door := car.get_node_or_null("DriverDoorHinge") as Node3D
+    if door:
+        door.rotation.y = 0.0
+    head.position = Vector3.ZERO
     car = null
     story_state_changed.emit("You got out of the car.")
 

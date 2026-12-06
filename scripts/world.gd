@@ -118,10 +118,10 @@ func _build_home() -> void:
     _make_solid_box(home, "FrontWallRight", Vector3(3.5, 3.4, 0.25), Vector3(4.25, 1.55, 6), wall)
     _make_solid_box(home, "Ceiling", Vector3(12, 0.25, 12), Vector3(0, 3.3, 0), dark_wood)
     # Bed and bedside furniture.
-    _make_visual_box(home, "BedFrame", Vector3(3.0, 0.45, 4.0), Vector3(-2.0, 0.25, 1.1), wood)
-    _make_visual_box(home, "Mattress", Vector3(2.9, 0.35, 3.9), Vector3(-2.0, 0.62, 1.1), mattress)
-    _make_visual_box(home, "Pillow", Vector3(1.2, 0.22, 0.75), Vector3(-2.0, 0.86, -0.25), _material(Color(0.55, 0.53, 0.48)))
-    _make_solid_box(home, "BedsideTable", Vector3(1.0, 1.0, 1.0), Vector3(0.25, 0.5, -0.3), wood)
+    _make_visual_box(home, "BedFrame", Vector3(3.0, 0.45, 4.0), Vector3(-3.9, 0.25, -3.8), wood)
+    _make_visual_box(home, "Mattress", Vector3(2.9, 0.35, 3.9), Vector3(-3.9, 0.62, -3.8), mattress)
+    _make_visual_box(home, "Pillow", Vector3(1.2, 0.22, 0.75), Vector3(-3.9, 0.86, -5.45), _material(Color(0.55, 0.53, 0.48)))
+    _make_solid_box(home, "BedsideTable", Vector3(1.0, 1.0, 1.0), Vector3(-1.7, 0.5, -3.8), wood)
     # Closet against the rear-right wall, with a hinged door.
     var closet := Node3D.new()
     closet.name = "Closet"
@@ -169,18 +169,25 @@ func _build_car(car_position: Vector3) -> void:
     var glass := _material(Color(0.12, 0.20, 0.23), 0.25)
     var rubber := _material(Color(0.025, 0.025, 0.025))
     _make_visual_box(car, "CarBody", Vector3(2.2, 0.65, 4.2), Vector3(0, 0.65, 0), body_mat)
-    # Open cabin frame: keep the windshield view clear for the first-person driver.
+    # Keep the first-person windshield completely open so the road is clearly visible.
     _make_visual_box(car, "Roof", Vector3(1.85, 0.14, 2.05), Vector3(0, 2.02, -0.25), body_mat)
     for x in [-0.86, 0.86]:
         _make_visual_box(car, "WindowPillar", Vector3(0.12, 0.82, 0.14), Vector3(x, 1.48, -0.25), body_mat)
-    _make_visual_box(car, "Windshield", Vector3(1.58, 0.68, 0.055), Vector3(0, 1.48, -1.18), glass)
-    _make_visual_box(car, "RearWindow", Vector3(1.58, 0.68, 0.055), Vector3(0, 1.48, 0.72), glass)
+    _make_visual_box(car, "Dashboard", Vector3(1.9, 0.22, 0.55), Vector3(0, 1.02, -0.72), body_mat)
     _make_visual_box(car, "Hood", Vector3(2.0, 0.25, 1.2), Vector3(0, 1.0, -1.45), body_mat)
     for x in [-1.12, 1.12]:
         for z in [-1.35, 1.35]:
             var wheel := _make_visual_box(car, "Wheel", Vector3(0.35, 0.75, 0.75), Vector3(x, 0.38, z), rubber)
             wheel.rotation.z = PI / 2.0
-    var interact := _make_interaction(car, "CarInteraction", Vector3(0, 1.0, 2.5), "car", "GET IN CAR")
+    # Driver-side door pivots from its front edge and opens outward.
+    var door_hinge := Node3D.new()
+    door_hinge.name = "DriverDoorHinge"
+    door_hinge.position = Vector3(-1.05, 1.0, -0.72)
+    car.add_child(door_hinge)
+    _make_visual_box(door_hinge, "DriverDoor", Vector3(0.12, 1.2, 1.45), Vector3(0, 0, 0.72), body_mat)
+    _make_visual_box(door_hinge, "DoorHandle", Vector3(0.08, 0.08, 0.22), Vector3(-0.08, 0.1, 0.2), glass)
+    var interact := _make_interaction(car, "CarEntryInteraction", Vector3(-1.45, 1.0, 0.0), "car_entry", "OPEN DRIVER DOOR")
+    interact.set_meta("opened", false)
 
 func _build_paths() -> void:
     var dirt := _material(Color(0.20, 0.18, 0.13))
