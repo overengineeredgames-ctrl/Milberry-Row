@@ -169,18 +169,24 @@ func interact() -> void:
                 target.set_meta("opened", opened)
                 door.rotation.y = deg_to_rad(-105 if opened else 0)
                 story_state_changed.emit("The closet is open. Take the map and flashlight." if opened else "The closet is closed.")
+        "car_door":
+            var vehicle := target.get_parent() as Node3D
+            var entry := vehicle.get_node_or_null("CarEntryInteraction") as Area3D
+            var door := vehicle.get_node_or_null("DriverDoorHinge") as Node3D
+            var opened := not bool(target.get_meta("opened", false))
+            target.set_meta("opened", opened)
+            if entry:
+                entry.set_meta("opened", opened)
+                entry.set_meta("prompt", "GET IN CAR" if opened else "OPEN DRIVER DOOR")
+            if door:
+                door.rotation.y = deg_to_rad(-95 if opened else 0)
+            story_state_changed.emit("You opened the driver's door. Walk through the doorway to get in." if opened else "You closed the driver's door.")
         "car_entry":
             var vehicle := target.get_parent() as Node3D
-            var door := vehicle.get_node_or_null("DriverDoorHinge") as Node3D
-            var opened := bool(target.get_meta("opened", false))
-            if not opened:
-                target.set_meta("opened", true)
-                target.set_meta("prompt", "GET IN CAR")
-                if door:
-                    door.rotation.y = deg_to_rad(-95)
-                story_state_changed.emit("You opened the driver's door. Walk through the doorway and get in.")
-            else:
+            if bool(target.get_meta("opened", false)):
                 enter_car(vehicle)
+            else:
+                story_state_changed.emit("Open the driver's door first.")
 
 func enter_car(vehicle: Node3D) -> void:
     car = vehicle

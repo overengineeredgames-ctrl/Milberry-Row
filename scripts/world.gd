@@ -186,8 +186,10 @@ func _build_car(car_position: Vector3) -> void:
     car.add_child(door_hinge)
     _make_visual_box(door_hinge, "DriverDoor", Vector3(0.12, 1.2, 1.45), Vector3(0, 0, 0.72), body_mat)
     _make_visual_box(door_hinge, "DoorHandle", Vector3(0.08, 0.08, 0.22), Vector3(-0.08, 0.1, 0.2), glass)
-    var interact := _make_interaction(car, "CarEntryInteraction", Vector3(-1.45, 1.0, 0.0), "car_entry", "OPEN DRIVER DOOR")
-    interact.set_meta("opened", false)
+    var door_interact := _make_interaction(car, "CarDoorInteraction", Vector3(-1.5, 1.0, -0.1), "car_door", "OPEN DRIVER DOOR")
+    door_interact.set_meta("opened", false)
+    var entry_interact := _make_interaction(car, "CarEntryInteraction", Vector3(-0.48, 1.0, 0.15), "car_entry", "OPEN DRIVER DOOR")
+    entry_interact.set_meta("opened", false)
 
 func _build_paths() -> void:
     var dirt := _material(Color(0.20, 0.18, 0.13))
