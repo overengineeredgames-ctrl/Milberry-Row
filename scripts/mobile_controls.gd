@@ -86,7 +86,7 @@ func _ready() -> void:
 
     player.map_visibility_changed.connect(_on_map_visibility_changed)
 
-func _make_button(parent: Control, caption: String, offset: Vector2) -> Button:
+func _make_button(parent: Control, caption: String, button_offset: Vector2) -> Button:
     var button := Button.new()
     button.text = caption
     button.size = Vector2(150, 54)
@@ -94,7 +94,7 @@ func _make_button(parent: Control, caption: String, offset: Vector2) -> Button:
     button.anchor_right = 1.0
     button.anchor_top = 1.0
     button.anchor_bottom = 1.0
-    button.position = offset
+    button.position = button_offset
     button.add_theme_font_size_override("font_size", 17)
     parent.add_child(button)
     return button
@@ -109,8 +109,8 @@ func _process(_delta: float) -> void:
     map_button.visible = player.map_owned
     flashlight_button.text = "LIGHT: ON" if player.flashlight_on else "LIGHT: OFF"
 
-func _on_map_visibility_changed(is_visible: bool) -> void:
-    map_panel.visible = is_visible
+func _on_map_visibility_changed(map_is_visible: bool) -> void:
+    map_panel.visible = map_is_visible
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:

@@ -22,7 +22,7 @@ func _build_lighting() -> void:
     var environment := Environment.new()
     environment.background_mode = Environment.BG_COLOR
     environment.background_color = Color(0.035, 0.055, 0.075, 1.0)
-    environment.ambient_light_source = 3
+    environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     environment.ambient_light_color = Color(0.38, 0.43, 0.48, 1.0)
     environment.ambient_light_energy = 0.38
     environment.fog_enabled = true
@@ -72,10 +72,10 @@ func _make_visual_box(parent: Node3D, node_name: String, size: Vector3, position
     parent.add_child(instance)
     return instance
 
-func _make_solid_box(parent: Node3D, node_name: String, size: Vector3, position: Vector3, material: Material) -> StaticBody3D:
+func _make_solid_box(parent: Node3D, node_name: String, size: Vector3, box_position: Vector3, material: Material) -> StaticBody3D:
     var body := StaticBody3D.new()
     body.name = node_name
-    body.position = position
+    body.position = box_position
     parent.add_child(body)
 
     var mesh_instance := MeshInstance3D.new()
@@ -178,8 +178,8 @@ func _build_village() -> void:
         _build_house(Vector3(homes[i].x, 0, homes[i].y), i)
 
     var sign_post := _make_solid_box(self, "VillageSignPost", Vector3(0.16, 2.0, 0.16), Vector3(0, 1.0, -29), _material(Color(0.20, 0.12, 0.07)))
-    var sign := _make_visual_box(sign_post, "VillageSign", Vector3(2.2, 0.8, 0.12), Vector3(0, 0.55, 0.0), _material(Color(0.24, 0.16, 0.09)))
-    sign.position.z = 0.12
+    var sign_board := _make_visual_box(sign_post, "VillageSign", Vector3(2.2, 0.8, 0.12), Vector3(0, 0.55, 0.0), _material(Color(0.24, 0.16, 0.09)))
+    sign_board.position.z = 0.12
 
 func _build_house(center: Vector3, house_index: int) -> void:
     var house := Node3D.new()
