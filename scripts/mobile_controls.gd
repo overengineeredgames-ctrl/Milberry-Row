@@ -128,7 +128,7 @@ func _process(_delta: float) -> void:
     if player == null: return
     inventory_label.text = player.get_inventory_summary()
     prompt_label.text = player.get_interaction_prompt()
-    pickup_button.visible = not prompt_label.text.is_empty()
+    pickup_button.visible = not prompt_label.text.is_empty() or player.driving
     flashlight_button.visible = player.flashlight_owned and not player.driving
     map_button.visible = player.map_owned and not player.driving
     flashlight_button.text = "LIGHT: ON" if player.flashlight_on else "LIGHT: OFF"
