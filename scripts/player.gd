@@ -179,24 +179,9 @@ func interact() -> void:
                 door.rotation.y = deg_to_rad(100 if opened else 0)
                 target.set_meta("prompt", "CLOSE FRONT DOOR" if opened else "OPEN FRONT DOOR")
                 story_state_changed.emit("You opened the front door. Head outside to the car." if opened else "You closed the front door.")
-        "car_door":
-            var vehicle := target.get_parent() as Node3D
-            var entry := vehicle.get_node_or_null("CarEntryInteraction") as Area3D
-            var door := vehicle.get_node_or_null("DriverDoorHinge") as Node3D
-            var opened := not bool(target.get_meta("opened", false))
-            target.set_meta("opened", opened)
-            if entry:
-                entry.set_meta("opened", opened)
-                entry.set_meta("prompt", "GET IN CAR" if opened else "OPEN DRIVER DOOR")
-            if door:
-                door.rotation.y = deg_to_rad(-95 if opened else 0)
-            story_state_changed.emit("You opened the driver's door. Walk through the doorway to get in." if opened else "You closed the driver's door.")
         "car_entry":
             var vehicle := target.get_parent() as Node3D
-            if bool(target.get_meta("opened", false)):
-                enter_car(vehicle)
-            else:
-                story_state_changed.emit("Open the driver's door first.")
+            enter_car(vehicle)
 
 func enter_car(vehicle: Node3D) -> void:
     car = vehicle
@@ -215,14 +200,7 @@ func exit_car() -> void:
     car_speed = 0.0
     global_position = car.global_position + car.global_basis.x * -1.85 + Vector3(0, 0.15, 0.25)
     rotation.y = car.rotation.y
-    var entry := car.get_node_or_null("CarEntryInteraction") as Area3D
-    if entry:
-        entry.set_meta("opened", false)
-        entry.set_meta("prompt", "OPEN DRIVER DOOR")
-    var door := car.get_node_or_null("DriverDoorHinge") as Node3D
-    if door:
-        door.rotation.y = 0.0
-    head.position = Vector3.ZERO
+        head.position = Vector3.ZERO
     head.rotation.x = 0.0
     car = null
     story_state_changed.emit("You got out of the car.")

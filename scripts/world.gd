@@ -95,7 +95,7 @@ func _make_interaction(parent: Node3D, node_name: String, pos: Vector3, action: 
     parent.add_child(area)
     var collision := CollisionShape3D.new()
     var shape := SphereShape3D.new()
-    shape.radius = 2.0
+    shape.radius = 0.62
     collision.shape = shape
     area.add_child(collision)
     return area
@@ -187,17 +187,8 @@ func _build_car(car_position: Vector3) -> void:
         for z in [-1.35, 1.35]:
             var wheel := _make_visual_box(car, "Wheel", Vector3(0.35, 0.75, 0.75), Vector3(x, 0.38, z), rubber)
             wheel.rotation.z = PI / 2.0
-    # Driver-side door pivots from its front edge and opens outward.
-    var door_hinge := Node3D.new()
-    door_hinge.name = "DriverDoorHinge"
-    door_hinge.position = Vector3(-1.05, 1.0, -0.72)
-    car.add_child(door_hinge)
-    _make_visual_box(door_hinge, "DriverDoor", Vector3(0.12, 1.2, 1.45), Vector3(0, 0, 0.72), body_mat)
-    _make_visual_box(door_hinge, "DoorHandle", Vector3(0.08, 0.08, 0.22), Vector3(-0.08, 0.1, 0.2), glass)
-    var door_interact := _make_interaction(car, "CarDoorInteraction", Vector3(-1.5, 1.0, -0.1), "car_door", "OPEN DRIVER DOOR")
-    door_interact.set_meta("opened", false)
-    var entry_interact := _make_interaction(car, "CarEntryInteraction", Vector3(-0.48, 1.0, 0.15), "car_entry", "OPEN DRIVER DOOR")
-    entry_interact.set_meta("opened", false)
+    # Simple driver-side entry target; getting in does not require a separate door interaction.
+    var entry_interact := _make_interaction(car, "CarEntryInteraction", Vector3(-1.28, 1.0, 0.05), "car_entry", "GET IN CAR")
 
 func _build_paths() -> void:
     var dirt := _material(Color(0.20, 0.18, 0.13))
@@ -306,7 +297,7 @@ func _spawn_pickup(item_type: String, display_name: String, pos: Vector3) -> voi
     add_child(pickup)
     var collision := CollisionShape3D.new()
     var shape := SphereShape3D.new()
-    shape.radius = 1.0
+    shape.radius = 0.34
     collision.shape = shape
     pickup.add_child(collision)
     var item := MeshInstance3D.new()
