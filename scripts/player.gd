@@ -114,10 +114,11 @@ func _drive_vehicle(delta: float) -> void:
     car_speed = move_toward(car_speed, throttle * 15.0, 7.0 * delta)
     car.rotate_y(-steering * 0.75 * delta * clampf(absf(car_speed) / 5.0, 0.0, 1.0))
     car.position += -car.global_basis.z * car_speed * delta
-    global_position = car.global_position + Vector3(-0.48, 0.55, 0.15)
+    # Third-person chase camera: follow behind and above the vehicle.
+    global_position = car.global_position + Vector3(0.0, 0.45, 0.0)
     rotation.y = car.rotation.y
-    head.rotation.x = 0.0
-    head.position = Vector3(0.0, 0.95, 0.0)
+    head.rotation.x = deg_to_rad(-12.0)
+    head.position = Vector3(0.0, 2.7, 6.2)
 
 func get_interaction_prompt() -> String:
     if pickup_ray == null or controls_locked or driving:
@@ -213,6 +214,7 @@ func exit_car() -> void:
     if door:
         door.rotation.y = 0.0
     head.position = Vector3.ZERO
+    head.rotation.x = 0.0
     car = null
     story_state_changed.emit("You got out of the car.")
 
