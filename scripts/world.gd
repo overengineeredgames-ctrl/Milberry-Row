@@ -187,8 +187,9 @@ func _build_car(car_position: Vector3) -> void:
         for z in [-1.35, 1.35]:
             var wheel := _make_visual_box(car, "Wheel", Vector3(0.35, 0.75, 0.75), Vector3(x, 0.38, z), rubber)
             wheel.rotation.z = PI / 2.0
-    # Simple driver-side entry target; getting in does not require a separate door interaction.
-    var entry_interact := _make_interaction(car, "CarEntryInteraction", Vector3(-1.28, 1.0, 0.05), "car_entry", "GET IN CAR")
+    # Fixed body-side panel keeps the car visually complete; entry is one simple interaction.
+    _make_visual_box(car, "DriverSidePanel", Vector3(0.10, 1.0, 1.55), Vector3(-1.10, 1.05, 0.05), body_mat)
+    var entry_interact := _make_interaction(car, "CarEntryInteraction", Vector3(-1.48, 1.0, 0.05), "car_entry", "GET IN CAR")
 
 func _build_paths() -> void:
     var dirt := _material(Color(0.20, 0.18, 0.13))

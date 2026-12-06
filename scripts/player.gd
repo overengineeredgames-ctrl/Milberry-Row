@@ -200,7 +200,7 @@ func exit_car() -> void:
     car_speed = 0.0
     global_position = car.global_position + car.global_basis.x * -1.85 + Vector3(0, 0.15, 0.25)
     rotation.y = car.rotation.y
-        head.position = Vector3.ZERO
+    head.position = Vector3.ZERO
     head.rotation.x = 0.0
     car = null
     story_state_changed.emit("You got out of the car.")
